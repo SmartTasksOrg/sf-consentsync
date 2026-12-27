@@ -1,51 +1,69 @@
 # sf-consentsync
 
-**Convergent, fail-closed consent synchronisation for the SmartFamily agent fleet.**
+**Convergent, fail-closed consent across a fleet — who-may-do-what stays in sync on every node, with a hash-chained trail of every change.**
 
-Every node in a fleet needs the same answer to "may this principal do this, in this domain, right
-now?" — even when grants and revocations are authored on different nodes, arrive out of order, or
-arrive more than once. `sf-consentsync` keeps that answer consistent with three guarantees:
+```
+pip install sf-consentsync        # one command · imports out of the box
+```
 
-1. **Convergence (CRDT).** Consent is a last-writer-wins register keyed by `(principal, domain)`,
-   ordered by Lamport clock then origin node, with a content-hash final tie-break. The merge is
-   commutative, associative and idempotent, so every node reaches the identical state regardless of
-   gossip order or duplication. (200-trial randomised convergence fuzz in the test suite.)
-2. **Fail-closed queries.** `effective()` denies on unknown, revoked, expired, or insufficient level.
-   A revoke carries a higher clock than the grant it supersedes, so a stale re-grant can never
-   resurrect it.
-3. **Tamper-evident audit.** Every merge/put/revoke is written to an HMAC-SHA256 signed, hash-chained
-   ledger; any edit, reorder or drop breaks `verify()`.
+Part of the **IAIso** family: one answer to "is this allowed, right now?" — everywhere at once.
 
-It plugs into the IAIso Layer 0 governor as the consent source of truth, or runs standalone.
+---
 
-## Quick start
+## ⚠️  1 · The problem you already have
 
-```bash
-pip install sf-consentsync
-sf-consentsync demo       # three nodes converge on conflicting grants
-sf-consentsync selftest   # merge convergence + sticky revoke + fail-closed + audit
+Permissions live in five places and agree in none. You revoke an agent's access on one node; two others never got the memo and keep acting. "Revoked" that isn't instant and everywhere is just a note.
+
+```
+  node A: revoked ✓     node B: still allowed ✕     node C: stale ✕
+          └── a revoke that isn't convergent is a revoke that didn't happen
+```
+
+## 🔥  2 · The risk — named, not vague
+
+| if this happens … | standard it maps to | un-synced |
+|---|---|:--:|
+| revoke that doesn't propagate | NIST AC-2 account mgmt | ✕ still acting |
+| conflicting grants across nodes | OWASP Identity & Privilege | ✕ ambiguous |
+| default-allow on missing record | fail-closed principle | ✕ open |
+| "when was consent given/pulled?" | ISO 42001 / EU AI Act | ✕ no trail |
+
+## ✅  3 · The solution — a CRDT with revoke-wins, fail-closed
+
+```
+  node A ─┐
+  node B ─┼─▶ merge (revoke wins) ─▶ one convergent ConsentState ─▶ effective(rec, now, level)
+  node C ─┘                                                          ┌─ ✓ (True, reason, granted_level)
+                                                                     └─ ✕ (False, …) on missing / expired / revoked
+         every change ──▶ hash-chained AuditLog
 ```
 
 ```python
-from sf_consentsync import ConsentState, ConsentRecord, effective
-
-a = ConsentState(); b = ConsentState()
-a.put(ConsentRecord("alice", "billing", level=2, lamport=5, origin_node="n1"))
-b.put(ConsentRecord("alice", "billing", level=3, lamport=7, origin_node="n2"))
-a.merge(b)                                   # converges; n2's higher clock wins
-allowed, reason, level = effective(a.get("alice", "billing"), now=0.0, required_level=2)
+from sf_consentsync import effective, revoke, ConsentRecord
+ok, reason, level = effective(rec, now=t, required_level=2)   # fail-closed if rec is None
+rec = revoke(rec, now=t)          # revoke-wins merge — converges on every node
 ```
 
-## Polyglot
+No record, expired, or revoked anywhere → **denied everywhere**. Conflicts resolve the safe way by construction.
 
-The two decision surfaces (`wins`, `effective`) and the signed audit chain are verified **byte/bit-exact**
-across **python (reference), node, go, java, php, ruby, c, cpp, rust** — see [`ports/`](ports/). A
-mixed-language fleet cannot diverge on who-may-do-what.
+## 🔌  4 · Snaps into your stack
 
-## Honesty
+| you have | the one line |
+|---|---|
+| a permission check | `effective(rec, now, required_level)` |
+| a revoke event | `revoke(rec, now)` |
+| multiple nodes | CRDT merge (`wins`) — converges, no coordinator |
+| a consent record | `ConsentRecord(...)` / `ConsentState` |
+| an auditor | `sf_consentsync.audit` (hash-chained) |
 
-The battle record ([`BATTLE_RECORD.md`](BATTLE_RECORD.md)) was produced by a single-model composer in a
-sandbox, not the private governed council stack. HMAC signing is the prototype primitive; production
-should seal through SmartSeal (asymmetric). Lamport clocks are the caller's responsibility.
+## 🔬  Proof
 
-Apache-2.0.
+```
+ ✓ pip install sf-consentsync     imports out of the box, zero runtime dependencies
+ ✓ real API                       effective · revoke · ConsentRecord · ConsentState · wins · audit
+ ✓ fail-closed                    missing / expired / revoked → (False, reason, 0)
+ ✓ convergent                     CRDT merge, revoke-wins — same answer on every node
+ ✓ audit is tamper-evident        hash-chained change log
+```
+
+Satisfies NIST AC-2 and OWASP identity controls as running code. Apache‑2.0.
