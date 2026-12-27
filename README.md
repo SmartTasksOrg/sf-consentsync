@@ -1,69 +1,83 @@
-# sf-consentsync
+# sf-consentsync — fail-closed, fleet-wide consent & permissions for AI agents
 
-**Convergent, fail-closed consent across a fleet — who-may-do-what stays in sync on every node, with a hash-chained trail of every change.**
+**Convergent consent across every node: revoke once and it takes effect everywhere, missing records deny by default, every change is hash-chained.**
 
 ```
-pip install sf-consentsync        # one command · imports out of the box
+pip install sf-consentsync        # one command · zero runtime dependencies
 ```
 
-Part of the **IAIso** family: one answer to "is this allowed, right now?" — everywhere at once.
+Keywords: AI agent permissions · non-human identity · consent revocation · fail-closed authorization · CRDT consent · multi-region agent access · NIST AC-2 · least privilege for agents · permission drift.
 
 ---
 
-## ⚠️  1 · The problem you already have
+## 🔎 Symptoms you may be seeing
 
-Permissions live in five places and agree in none. You revoke an agent's access on one node; two others never got the memo and keep acting. "Revoked" that isn't instant and everywhere is just a note.
+- You **revoked an agent's access, but it kept acting** on another node or region.
+- Permissions **disagree across nodes** — allowed here, denied there.
+- A **missing permission record defaults to allow**, so agents act when they shouldn't.
+- An agent **used access beyond what it was granted**.
+- You **can't show when consent was given or pulled** for an audit.
+
+## 👥 Who this is for
+
+IAM and identity teams managing non-human / agent identities · platform teams running agents across regions · privacy & data-protection · anyone implementing least privilege for autonomous software.
+
+## ⚠️  The problem
+
+Permissions live in several places and agree in none. You revoke on one node; two others never got the memo and keep acting. A "revoked" that isn't instant and everywhere is just a note.
 
 ```
   node A: revoked ✓     node B: still allowed ✕     node C: stale ✕
           └── a revoke that isn't convergent is a revoke that didn't happen
 ```
 
-## 🔥  2 · The risk — named, not vague
+## 🔥  The risk
 
-| if this happens … | standard it maps to | un-synced |
+| if this happens … | standard | un-synced |
 |---|---|:--:|
-| revoke that doesn't propagate | NIST AC-2 account mgmt | ✕ still acting |
+| revoke that doesn't propagate | NIST AC-2 | ✕ still acting |
 | conflicting grants across nodes | OWASP Identity & Privilege | ✕ ambiguous |
 | default-allow on missing record | fail-closed principle | ✕ open |
 | "when was consent given/pulled?" | ISO 42001 / EU AI Act | ✕ no trail |
 
-## ✅  3 · The solution — a CRDT with revoke-wins, fail-closed
+## ✅  The solution — a CRDT with revoke-wins, fail-closed
 
 ```
   node A ─┐
-  node B ─┼─▶ merge (revoke wins) ─▶ one convergent ConsentState ─▶ effective(rec, now, level)
-  node C ─┘                                                          ┌─ ✓ (True, reason, granted_level)
-                                                                     └─ ✕ (False, …) on missing / expired / revoked
-         every change ──▶ hash-chained AuditLog
+  node B ─┼─▶ merge (revoke wins) ─▶ one convergent state ─▶ effective(rec, now, level)
+  node C ─┘                                                   ┌─ ✓ (True, 'granted', n)
+                                                              └─ ✕ (False, 'unknown'|'revoked'|'insufficient_level', 0)
 ```
 
 ```python
 from sf_consentsync import effective, revoke, ConsentRecord
-ok, reason, level = effective(rec, now=t, required_level=2)   # fail-closed if rec is None
-rec = revoke(rec, now=t)          # revoke-wins merge — converges on every node
+ok, reason, level = effective(rec, now=t, required_level=2)   # None rec -> fail-closed
+rec = revoke(rec, lamport, origin_node)                       # revoke-wins; converges everywhere
 ```
 
-No record, expired, or revoked anywhere → **denied everywhere**. Conflicts resolve the safe way by construction.
-
-## 🔌  4 · Snaps into your stack
+## 🔌  Snaps into your stack
 
 | you have | the one line |
 |---|---|
 | a permission check | `effective(rec, now, required_level)` |
-| a revoke event | `revoke(rec, now)` |
-| multiple nodes | CRDT merge (`wins`) — converges, no coordinator |
-| a consent record | `ConsentRecord(...)` / `ConsentState` |
+| a revoke event | `revoke(rec, lamport, node)` |
+| multiple nodes | CRDT merge — converges, no coordinator |
 | an auditor | `sf_consentsync.audit` (hash-chained) |
+
+## ▶  Reproduce *your* symptom in 60 seconds
+
+```
+python -m pytest tests/test_symptoms.py -q
+python tests/test_symptoms.py
+```
 
 ## 🔬  Proof
 
 ```
- ✓ pip install sf-consentsync     imports out of the box, zero runtime dependencies
- ✓ real API                       effective · revoke · ConsentRecord · ConsentState · wins · audit
- ✓ fail-closed                    missing / expired / revoked → (False, reason, 0)
- ✓ convergent                     CRDT merge, revoke-wins — same answer on every node
- ✓ audit is tamper-evident        hash-chained change log
+ ✓ zero runtime dependencies    installs & imports out of the box
+ ✓ fail-closed                  missing / expired / revoked / under-scoped → (False, reason, 0)
+ ✓ convergent                   revoke-wins CRDT merge — same answer on every node
+ ✓ symptom tests pass           real effective()/revoke() on the exact failures above
 ```
 
-Satisfies NIST AC-2 and OWASP identity controls as running code. Apache‑2.0.
+Satisfies NIST AC-2 and OWASP identity controls as running code. Apache-2.0.
