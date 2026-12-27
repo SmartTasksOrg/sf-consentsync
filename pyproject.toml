@@ -1,10 +1,10 @@
-[build-system]
+﻿[build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sf-consentsync"
-version = "0.1.0"
+version = "0.1.1"
 description = "Convergent, fail-closed consent synchronisation for the SmartFamily agent fleet: a CRDT LWW-register of who-may-do-what, with fail-closed queries and a signed hash-chained audit."
 readme = "README.md"
 requires-python = ">=3.10"
