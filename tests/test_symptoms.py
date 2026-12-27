@@ -57,7 +57,8 @@ if __name__ == "__main__":
     print("\n[3] 'An agent used access beyond what it was granted.'")
     print(f"    granted level 1, needs level 2 -> ({ok2}, {reason2!r})  -> DENIED")
     print("\nEdit level / expires_at / required_level to match your own grants and re-run.")
-    print("ALL SYMPTOMS CONTAINED")
+    print("ALL CHECKS PASSED - demonstrated on these example inputs.")
+    print("(The control fired on these cases; engineering validity, not a field-efficacy claim.)")
 
 # --- pytest entry points (assertions live in the check_* functions above) ---
 def test_symptom_missing_record_defaults_open():

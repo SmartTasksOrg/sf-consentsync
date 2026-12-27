@@ -8,6 +8,8 @@ pip install sf-consentsync        # one command · zero runtime dependencies
 
 Keywords: AI agent permissions · non-human identity · consent revocation · fail-closed authorization · CRDT consent · multi-region agent access · NIST AC-2 · least privilege for agents · permission drift.
 
+🏛 **Maps to:** NIST AC-2 · ISO 27001 A.5.15–5.18 · ISO 42001 · EU AI Act Art.14 — supporting technical controls + audit evidence, **not** a compliance product (see COMPLIANCE-CROSSWALK.md; not legal advice).
+
 ---
 
 ## 🔎 Symptoms you may be seeing
@@ -80,4 +82,15 @@ python tests/test_symptoms.py
  ✓ symptom tests pass           real effective()/revoke() on the exact failures above
 ```
 
-Satisfies NIST AC-2 and OWASP identity controls as running code. Apache-2.0.
+## 🧩 The rest of the stack — this is one control; the family is the moat
+
+| the gap this package doesn't close alone | the sibling that does |
+|---|---|
+| prove the identity behind the consent | **sf-smarthardwareguard** |
+| authorize the specific action | **sf-smartdelegate** |
+| one signed, canonical status record | **sf-smartagency** |
+| gate the action itself | **sf-smartgate** |
+
+Closure is a property of the **stack** (24 installable packages + `iaiso-layer0-governor`, the out-of-process Layer-0 enforcer) plus the infra you run (egress proxy, the hypervisor/KVM host) — not of any single package.
+
+Implements the NIST AC-2 and OWASP identity controls control as running code; closing that threat is a stack property (see the stack section above), given the egress/hypervisor anchors you run. Apache-2.0.
