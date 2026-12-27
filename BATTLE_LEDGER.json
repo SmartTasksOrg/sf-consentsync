@@ -1,0 +1,20 @@
+{
+  "target": "sf-consentsync",
+  "mode": "single-model composer (sandbox)",
+  "governed_stack_used": false,
+  "note": "Honest hostile-review-and-harden pass; the private governed council/forge stack was absent and not stubbed.",
+  "defects": [
+    {"id": "CS-SEC-01", "severity": "high", "status": "fixed", "test": "test_malformed_records_rejected"},
+    {"id": "CS-COR-02", "severity": "high", "status": "fixed", "test": "test_revoke_beats_stale_grant"},
+    {"id": "CS-COR-03", "severity": "medium", "status": "fixed", "test": "test_full_tie_breaks_on_hash_deterministically"}
+  ],
+  "properties": {
+    "convergence_trials": 200,
+    "convergence_result": "single state_hash across all orders/duplications",
+    "fail_closed": ["unknown", "revoked", "expired", "insufficient_level"],
+    "tamper_evident": true
+  },
+  "tests_total": 12,
+  "tests_passed": 12,
+  "verify": true
+}

@@ -1,0 +1,167 @@
+{
+  "secret_hex": "5f6b6579",
+  "genesis_prev": "0000000000000000000000000000000000000000000000000000000000000000",
+  "wins": [
+    {
+      "a": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "a7351596d0c25ab4bde5831166ecc0251e60a5df97a97581b27bd9b9d98feadb"
+      },
+      "b": {
+        "lamport": 7,
+        "origin": "n2",
+        "hash": "fa72e3bd297fed12a40c3a0ef013e2d39398826685b4af474cac5bec9974759b"
+      },
+      "winner": "B"
+    },
+    {
+      "a": {
+        "lamport": 7,
+        "origin": "n2",
+        "hash": "fa72e3bd297fed12a40c3a0ef013e2d39398826685b4af474cac5bec9974759b"
+      },
+      "b": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "a7351596d0c25ab4bde5831166ecc0251e60a5df97a97581b27bd9b9d98feadb"
+      },
+      "winner": "A"
+    },
+    {
+      "a": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "a7351596d0c25ab4bde5831166ecc0251e60a5df97a97581b27bd9b9d98feadb"
+      },
+      "b": {
+        "lamport": 5,
+        "origin": "n2",
+        "hash": "1ed4c667291241fec28122b95486e614d207a5f7613d7270c018337d643b596b"
+      },
+      "winner": "B"
+    },
+    {
+      "a": {
+        "lamport": 5,
+        "origin": "n2",
+        "hash": "fe5f2a79a6f9dabbdc1cd821f5c9caa23e5db3b14b3293d5537927353b223753"
+      },
+      "b": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "a7351596d0c25ab4bde5831166ecc0251e60a5df97a97581b27bd9b9d98feadb"
+      },
+      "winner": "A"
+    },
+    {
+      "a": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "a7351596d0c25ab4bde5831166ecc0251e60a5df97a97581b27bd9b9d98feadb"
+      },
+      "b": {
+        "lamport": 5,
+        "origin": "n1",
+        "hash": "e84e1dc4184ed9a82803b4860f4570dc4c6750be1bdbf0d9806d17e691a2fb10"
+      },
+      "winner": "B"
+    }
+  ],
+  "effective": [
+    {
+      "present": true,
+      "revoked": false,
+      "level": 3,
+      "expires": 0.0,
+      "now": 0.0,
+      "required": 0,
+      "allowed": true,
+      "reason": "granted",
+      "out_level": 3
+    },
+    {
+      "present": false,
+      "revoked": false,
+      "level": 0,
+      "expires": 0.0,
+      "now": 0.0,
+      "required": 0,
+      "allowed": false,
+      "reason": "unknown",
+      "out_level": 0
+    },
+    {
+      "present": true,
+      "revoked": true,
+      "level": 0,
+      "expires": 0.0,
+      "now": 0.0,
+      "required": 0,
+      "allowed": false,
+      "reason": "revoked",
+      "out_level": 0
+    },
+    {
+      "present": true,
+      "revoked": false,
+      "level": 2,
+      "expires": 100.0,
+      "now": 200.0,
+      "required": 0,
+      "allowed": false,
+      "reason": "expired",
+      "out_level": 0
+    },
+    {
+      "present": true,
+      "revoked": false,
+      "level": 2,
+      "expires": 100.0,
+      "now": 50.0,
+      "required": 0,
+      "allowed": true,
+      "reason": "granted",
+      "out_level": 2
+    },
+    {
+      "present": true,
+      "revoked": false,
+      "level": 1,
+      "expires": 0.0,
+      "now": 0.0,
+      "required": 3,
+      "allowed": false,
+      "reason": "insufficient_level",
+      "out_level": 1
+    },
+    {
+      "present": true,
+      "revoked": false,
+      "level": 3,
+      "expires": 0.0,
+      "now": 0.0,
+      "required": 3,
+      "allowed": true,
+      "reason": "granted",
+      "out_level": 3
+    }
+  ],
+  "audit": [
+    {
+      "canon": "{\"data\":{\"domain\":\"billing\",\"level\":3,\"principal\":\"alice\"},\"kind\":\"put\",\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"seq\":0,\"ts\":1000.0}",
+      "sig": "1a7be095f25feac8783152ca07007c4c574eb86163f9863e52ed81911bb3f4dd",
+      "hash": "8bd737950d45b0132ea819d181fb5cf3512e7695306bd44cc766b161f0cdc46b"
+    },
+    {
+      "canon": "{\"data\":{\"n\":2,\"state\":\"abc\"},\"kind\":\"merge\",\"prev_hash\":\"8bd737950d45b0132ea819d181fb5cf3512e7695306bd44cc766b161f0cdc46b\",\"seq\":1,\"ts\":1000.5}",
+      "sig": "344d925a408858b9b3bd89c6ac9f09ff0089194a4c763781336566e82259d194",
+      "hash": "e17e683596ad01d095afc9a59339f095917d8361e9ab6acd547e6cca58325d17"
+    },
+    {
+      "canon": "{\"data\":{\"domain\":\"billing\",\"principal\":\"alice\"},\"kind\":\"revoke\",\"prev_hash\":\"e17e683596ad01d095afc9a59339f095917d8361e9ab6acd547e6cca58325d17\",\"seq\":2,\"ts\":1001.0}",
+      "sig": "6e8d1a268119f1c868dd9379f71efb333a4dd2e3ef07119ed68c77fc1a7ebe1a",
+      "hash": "b2c5aa006953f2a8f782c1022ece8d8a9ff3a529cce43ff7e7f8cf999cb16bdc"
+    }
+  ]
+}
