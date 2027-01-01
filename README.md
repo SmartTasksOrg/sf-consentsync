@@ -45,6 +45,23 @@ contained whether or not it cooperates. New here? Start with the [IAIso framewor
 for the model, then pick the system above that matches your angle. Full list: [SmartTasksOrg on GitHub](https://github.com/SmartTasksOrg).
 <!-- /smarttasks-finder -->
 
+<!-- smarttasks-stackmap -->
+## ðŸ§± Where this fits in the stack
+
+Position of **sf-consentsync** in the SmartTasks / IAIso dependency graph, derived from the repos' own manifests. Full map: [dependency & link matrix](https://github.com/SmartTasksOrg/IAISO/blob/main/IAIso/DEPENDENCY_MATRIX.md).
+
+**Supporting repos it depends on (upstream):** none declared â€” this repo stands alone at the base of its chain.
+
+**Dependent repos that build on it (downstream):** [iaiso-layer0-governor](https://github.com/SmartTasksOrg/iaiso-layer0-governor)
+
+```mermaid
+flowchart TD
+  sf_consentsync([sf-consentsync]):::self
+  sf_consentsync --> iaiso_layer0_governor([iaiso-layer0-governor])
+  classDef self fill:#0b6,stroke:#073,color:#fff;
+```
+<!-- /smarttasks-stackmap -->
+
 ## 🔎 Symptoms you may be seeing
 
 - You **revoked an agent's access, but it kept acting** on another node or region.
